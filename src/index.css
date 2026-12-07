@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #BE123C;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #FFE4E6;
+  --color-on-primary-container: #881337;
+
+  --color-secondary: #18181B;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #F4F4F5;
+  --color-on-secondary-container: #18181B;
+
+  --color-tertiary: #0F766E;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #CCFBF1;
+  --color-on-tertiary-container: #134E4A;
+
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+
+  --color-surface: #FAFAFA;
+  --color-surface-lowest: #FFFFFF;
+  --color-surface-low: #F4F4F5;
+  --color-surface-container: #E4E4E7;
+  --color-on-surface: #18181B;
+  --color-on-surface-variant: #52525B;
+  --color-outline: #71717A;
+  --color-outline-variant: #E4E4E7;
+
+  --font-headline: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
