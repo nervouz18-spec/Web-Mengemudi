@@ -1,12 +1,12 @@
-export type Transmission = 'Manual' | 'Matic';
+import { SITE_CONFIG, type Transmission, type PackageTier } from '../config/site';
 
-export type PackageTier = 'Dasar (6x)' | 'Reguler (10x)' | 'Mahir (14x)';
-
+export type { Transmission, PackageTier };
 export type TimeSlotId =
   | 'Pagi (08:00)'
   | 'Siang (11:00)'
   | 'Sore (14:30)'
-  | 'Sore Akhir (16:30)';
+  | 'Sore Akhir (16:30)'
+  | 'Custom';
 
 export type RegistrationMethod = 'form' | 'online' | 'wa';
 
@@ -32,18 +32,7 @@ export interface TransmissionCatalog {
   packages: PackageOption[];
 }
 
-export const PACKAGE_PRICES: Record<Transmission, Record<PackageTier, number>> = {
-  Manual: {
-    'Dasar (6x)': 650000,
-    'Reguler (10x)': 950000,
-    'Mahir (14x)': 1250000,
-  },
-  Matic: {
-    'Dasar (6x)': 750000,
-    'Reguler (10x)': 1050000,
-    'Mahir (14x)': 1350000,
-  },
-};
+export const PACKAGE_PRICES = SITE_CONFIG.prices;
 
 export const TRANSMISSION_CATALOGS: TransmissionCatalog[] = [
   {
@@ -134,6 +123,7 @@ export const TIER_OPTIONS: { tier: PackageTier; shortLabel: string }[] = [
   { tier: 'Dasar (6x)', shortLabel: 'Dasar 6x' },
   { tier: 'Reguler (10x)', shortLabel: 'Reguler 10x' },
   { tier: 'Mahir (14x)', shortLabel: 'Mahir 14x' },
+  { tier: 'Custom', shortLabel: 'Custom' },
 ];
 
 export interface TimeSlotOption {
@@ -147,12 +137,13 @@ export const TIME_SLOTS: TimeSlotOption[] = [
   { id: 'Siang (11:00)', label: 'Siang · 11:00', note: 'Tersedia 5 slot' },
   { id: 'Sore (14:30)', label: 'Sore · 14:30', note: 'Tersedia 3 slot' },
   { id: 'Sore Akhir (16:30)', label: 'Sore · 16:30', note: 'Setelah jam kerja' },
+  { id: 'Custom', label: 'Pilih Jam Sendiri', note: 'Tentukan jam sesuai kebutuhan' },
 ];
 
-export const DP_AMOUNT = 200000;
-export const ADMIN_WHATSAPP_NUMBER = '6281298432865';
-export const ADMIN_WHATSAPP_DISPLAY = '0812-9843-2865';
-export const ADMIN_WHATSAPP_URL = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}`;
+export const DP_AMOUNT = SITE_CONFIG.dpAmount;
+export const ADMIN_WHATSAPP_NUMBER = SITE_CONFIG.whatsappNumber;
+export const ADMIN_WHATSAPP_DISPLAY = SITE_CONFIG.whatsappDisplay;
+export const ADMIN_WHATSAPP_URL = `https://wa.me/${SITE_CONFIG.whatsappNumber}`;
 
 export function formatRp(amount: number): string {
   return 'Rp ' + amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');

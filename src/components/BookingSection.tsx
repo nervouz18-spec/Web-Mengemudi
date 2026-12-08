@@ -19,8 +19,9 @@ import {
   type TimeSlotId,
   type Transmission,
 } from '../data/packages';
+import { SITE_CONFIG } from '../config/site';
 
-type PaymentChannel = 'qris' | 'va';
+type PaymentChannel = 'qris' | 'transfer';
 
 interface BookingSectionProps {
   transmission: Transmission;
@@ -103,16 +104,28 @@ export function BookingSection({
     transmission: Transmission;
     tier: PackageTier;
   } | null>(null);
-  const [copiedVa, setCopiedVa] = useState(false);
+  const [copiedBank, setCopiedBank] = useState(false);
 
   const [waSentNotice, setWaSentNotice] = useState(false);
   const [copiedWa, setCopiedWa] = useState(false);
 
-  const totalPrice = PACKAGE_PRICES[transmission][tier];
-  const remainingBalance = Math.max(0, totalPrice - DP_AMOUNT);
-  const virtualAccountNumber = '8801081234567890';
+  const [customSessions, setCustomSessions] = useState('');
+  const [customPrice, setCustomPrice] = useState('');
+  const [customTime, setCustomTime] = useState('');
 
-  const waMessage = `Halo LancarStir Cikokol, saya ingin daftar kursus ${transmission} paket ${tier} untuk sesi ${slot}. Apakah slot tersedia?`;
+  const totalPrice = tier === 'Custom'
+    ? Math.max(0, Number(customPrice.replace(/[^0-9]/g, '')) || 0)
+    : PACKAGE_PRICES[transmission][tier];
+  const remainingBalance = Math.max(0, totalPrice - DP_AMOUNT);
+  const bankAccountNumber = SITE_CONFIG.bank.accountNumber;
+  const bankAccountName = SITE_CONFIG.bank.accountName;
+  const bankName = SITE_CONFIG.bank.name;
+  const selectedSlotLabel = slot === 'Custom' ? (customTime ? `Custom (${customTime})` : 'Custom (jam dipilih sendiri)') : slot;
+  const selectedTierLabel = tier === 'Custom'
+    ? `Custom (${customSessions ? customSessions + 'x pertemuan' : 'jumlah pertemuan diisi sendiri'})`
+    : tier;
+
+  const waMessage = `Halo LancarStir Cikokol, saya ingin daftar kursus ${transmission} paket ${selectedTierLabel} untuk sesi ${selectedSlotLabel}. Apakah slot tersedia?`;
   const waHref = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
 
   const handleMethodKeyDown = (
@@ -135,6 +148,9 @@ export function BookingSection({
     const trimmedName = name.trim();
     const trimmedPhone = phone.trim();
     const trimmedAddress = address.trim();
+    const trimmedCustomSessions = customSessions.trim();
+    const trimmedCustomTime = customTime.trim();
+    const parsedCustomPrice = Number(customPrice.replace(/[^0-9]/g, ''));
 
     if (trimmedName.length < 2) {
       setFormError('Mohon masukkan nama lengkap Anda (minimal 2 karakter).');
@@ -148,17 +164,38 @@ export function BookingSection({
       return;
     }
 
+    if (tier === 'Custom') {
+      const sessionsNum = Number(trimmedCustomSessions);
+      if (!trimmedCustomSessions || !Number.isFinite(sessionsNum) || sessionsNum < 1) {
+        setFormError('Mohon isi jumlah pertemuan (minimal 1x) untuk paket custom.');
+        return;
+      }
+      if (!Number.isFinite(parsedCustomPrice) || parsedCustomPrice <= 0) {
+        setFormError('Mohon isi harga paket custom (Rp).');
+        return;
+      }
+    }
+
+    if (slot === 'Custom' && !trimmedCustomTime) {
+      setFormError('Mohon pilih/isi jam latihan custom.');
+      return;
+    }
+
     setFormError(null);
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const refCode = `LS-CKL-${randomSuffix}`;
+    const finalTierLabel = tier === 'Custom' ? `Custom (${trimmedCustomSessions}x pertemuan)` : tier;
+    const finalSlotLabel = slot === 'Custom' ? `Custom (${trimmedCustomTime})` : slot;
+    const finalPrice = tier === 'Custom' ? parsedCustomPrice : totalPrice;
     const message = [
       'Halo Admin LancarStir Cikokol, saya ingin daftar kursus.',
       '',
       `Kode Booking: ${refCode}`,
       `Nama: ${trimmedName}`,
       `No. WhatsApp: ${trimmedPhone}`,
-      `Paket: ${transmission} - ${tier}`,
-      `Jadwal: ${slot}`,
+      `Paket: ${transmission} - ${finalTierLabel}`,
+      `Harga: ${formatRp(finalPrice)}`,
+      `Jadwal: ${finalSlotLabel}`,
       `Titik Jemput: ${trimmedAddress || '-'}`,
       '',
       'Mohon info ketersediaan slot. Terima kasih.',
@@ -177,15 +214,15 @@ export function BookingSection({
     });
   };
 
-  const handleCopyText = async (text: string, type: 'va' | 'wa') => {
+  const handleCopyText = async (text: string, type: 'bank' | 'wa') => {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
       // Clipboard API may be restricted in non-HTTPS contexts; still acknowledge intent cleanly.
     }
-    if (type === 'va') {
-      setCopiedVa(true);
-      window.setTimeout(() => setCopiedVa(false), 2000);
+    if (type === 'bank') {
+      setCopiedBank(true);
+      window.setTimeout(() => setCopiedBank(false), 2000);
     } else {
       setCopiedWa(true);
       window.setTimeout(() => setCopiedWa(false), 2000);
@@ -240,7 +277,7 @@ export function BookingSection({
                   })}
                 </div>
 
-                <div className="grid grid-cols-3 gap-2.5 pt-1">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
                   {TIER_OPTIONS.map((option) => {
                     const active = tier === option.tier;
                     return (
@@ -260,6 +297,37 @@ export function BookingSection({
                     );
                   })}
                 </div>
+
+                {tier === 'Custom' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-xs font-medium text-on-surface">Jumlah Pertemuan (x)</span>
+                      <input
+                        type="number"
+                        min={1}
+                        inputMode="numeric"
+                        value={customSessions}
+                        onChange={(e) => { setCustomSessions(e.target.value); if (formError) setFormError(null); }}
+                        placeholder="Contoh: 8"
+                        className="w-full px-3.5 py-2.5 rounded-md bg-surface-lowest border border-outline-variant text-on-surface placeholder:text-outline text-[15px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-xs font-medium text-on-surface">Harga (Rp)</span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={customPrice}
+                        onChange={(e) => { setCustomPrice(e.target.value.replace(/[^0-9]/g, '')); if (formError) setFormError(null); }}
+                        placeholder="Contoh: 800000"
+                        className="w-full px-3.5 py-2.5 rounded-md bg-surface-lowest border border-outline-variant text-on-surface placeholder:text-outline text-[15px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                      />
+                    </label>
+                    <p className="sm:col-span-2 text-[12px] leading-[18px] text-on-surface-variant">
+                      Isi jumlah pertemuan dan harga sesuai kebutuhan/kesepakatan.
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col gap-2.5 pt-4 border-t border-outline-variant">
@@ -298,6 +366,20 @@ export function BookingSection({
                     );
                   })}
                 </div>
+                {slot === 'Custom' && (
+                  <label className="flex flex-col gap-1.5 pt-1">
+                    <span className="text-xs font-medium text-on-surface">Jam Latihan Pilihan Anda</span>
+                    <input
+                      type="time"
+                      value={customTime}
+                      onChange={(e) => { setCustomTime(e.target.value); if (formError) setFormError(null); }}
+                      className="w-full sm:max-w-[220px] px-3.5 py-2.5 rounded-md bg-surface-lowest border border-outline-variant text-on-surface text-[15px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                    />
+                    <p className="text-[12px] leading-[18px] text-on-surface-variant">
+                      Contoh: 09:30 atau 17:00 (sesuaikan dengan ketersediaan admin).
+                    </p>
+                  </label>
+                )}
               </div>
             </div>
 
@@ -307,11 +389,11 @@ export function BookingSection({
                   Pilihan Anda
                 </span>
                 <span className="font-headline text-base font-semibold text-on-surface">
-                  {transmission} · {tier} · {slot}
+                  {transmission} · {selectedTierLabel} · {selectedSlotLabel}
                 </span>
               </div>
               <span className="font-headline text-xl font-semibold text-primary tabular-nums whitespace-nowrap">
-                {formatRp(totalPrice)}
+                {totalPrice > 0 ? formatRp(totalPrice) : 'Isi harga'}
               </span>
             </div>
           </div>
@@ -440,7 +522,7 @@ export function BookingSection({
                     </p>
                     <p>
                       Terima kasih <span className="font-semibold">{bookingConfirmation.name}</span>. Detail pendaftaran
-                      ({bookingConfirmation.transmission} · {bookingConfirmation.tier} · {bookingConfirmation.slot}) sudah disiapkan.
+                      ({bookingConfirmation.transmission} · {bookingConfirmation.tier === 'Custom' ? 'Custom' : bookingConfirmation.tier} · {bookingConfirmation.slot === 'Custom' ? 'Custom' : bookingConfirmation.slot}) sudah disiapkan.
                       Klik tombol di bawah untuk mengirim ke WhatsApp Admin agar jadwal Anda segera dikonfirmasi.
                     </p>
                     <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -511,10 +593,10 @@ export function BookingSection({
                         }}
                         className="accent-primary w-4 h-4"
                       />
-                      <span>QRIS (Semua E-Wallet &amp; Bank)</span>
+                      <span>QRIS</span>
                     </span>
                     <span className="text-xs font-medium text-on-surface-variant shrink-0">
-                      Instan
+                      Scan
                     </span>
                   </label>
 
@@ -523,17 +605,17 @@ export function BookingSection({
                       <input
                         type="radio"
                         name="paymethod"
-                        checked={paymentChannel === 'va'}
+                        checked={paymentChannel === 'transfer'}
                         onChange={() => {
-                          setPaymentChannel('va');
+                          setPaymentChannel('transfer');
                           setPaymentInitiated(null);
                         }}
                         className="accent-primary w-4 h-4"
                       />
-                      <span>Virtual Account BCA / Mandiri</span>
+                      <span>Transfer Bank</span>
                     </span>
                     <span className="text-xs font-medium text-on-surface-variant shrink-0">
-                      Otomatis
+                      Manual
                     </span>
                   </label>
                 </div>
@@ -596,36 +678,43 @@ export function BookingSection({
                     ) : (
                       <div className="flex flex-col gap-2">
                         <p className="font-semibold">
-                          Virtual Account BCA / Mandiri · {formatRp(DP_AMOUNT)}
+                          Transfer Bank · {formatRp(DP_AMOUNT)}
                         </p>
-                        <div className="flex items-center justify-between gap-3 p-2.5 rounded-sm bg-surface-lowest text-on-surface border border-outline-variant">
-                          <span className="font-mono text-sm font-semibold tabular-nums">
-                            {virtualAccountNumber}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopyText(virtualAccountNumber, 'va')
-                            }
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:opacity-80 cursor-pointer"
-                          >
-                            {copiedVa ? (
-                              <>
-                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Tersalin</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Salin</span>
-                              </>
-                            )}
-                          </button>
+                        <div className="p-3 rounded-sm bg-surface-lowest text-on-surface border border-outline-variant flex flex-col gap-2">
+                          <div className="flex items-center justify-between gap-3 text-sm">
+                            <span className="text-on-surface-variant">Bank</span>
+                            <span className="font-semibold">{bankName}</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-3 text-sm">
+                            <span className="text-on-surface-variant">No. Rekening</span>
+                            <div className="inline-flex items-center gap-2">
+                              <span className="font-mono font-semibold tabular-nums">{bankAccountNumber}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyText(bankAccountNumber, 'bank')}
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:opacity-80 cursor-pointer"
+                              >
+                                {copiedBank ? (
+                                  <>
+                                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>Tersalin</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>Salin</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-3 text-sm">
+                            <span className="text-on-surface-variant">Atas Nama</span>
+                            <span className="font-semibold">{bankAccountName}</span>
+                          </div>
                         </div>
                         <p>
-                          Nomor Virtual Account untuk paket{' '}
-                          {paymentInitiated.transmission} ·{' '}
-                          {paymentInitiated.tier} aktif selama 2 jam.
+                          Silakan transfer DP {formatRp(DP_AMOUNT)} lalu kirim bukti pembayaran ke WhatsApp admin untuk konfirmasi jadwal.
                         </p>
                       </div>
                     )}
