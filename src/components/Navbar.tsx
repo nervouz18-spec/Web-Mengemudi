@@ -28,6 +28,12 @@ export function Navbar() {
             Paket &amp; Harga
           </a>
           <a
+            href="#ulasan"
+            className="hover:text-on-surface hover:underline underline-offset-4 transition-colors duration-150 whitespace-nowrap shrink-0"
+          >
+            Ulasan
+          </a>
+          <a
             href="#jadwal"
             className="hover:text-on-surface hover:underline underline-offset-4 transition-colors duration-150 whitespace-nowrap shrink-0"
           >

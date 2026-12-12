@@ -6,6 +6,7 @@ import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
 import { PricingSection } from './components/PricingSection';
+import { ReviewsSection } from './components/ReviewsSection';
 import type {
   PackageTier,
   RegistrationMethod,
@@ -42,6 +43,7 @@ export default function App() {
         <Hero />
         <BenefitsSection />
         <PricingSection onSelectPackage={handleSelectPackage} />
+        <ReviewsSection />
         <BookingSection
           transmission={transmission}
           tier={tier}

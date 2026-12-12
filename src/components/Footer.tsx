@@ -54,6 +54,7 @@ export function Footer() {
             <span className="text-sm font-semibold text-on-surface">Menu</span>
             <nav className="flex flex-col gap-2 text-[14px] text-on-surface-variant" aria-label="Footer navigation">
               <a href="#paket" className="hover:text-on-surface transition-colors duration-150">Paket &amp; Harga</a>
+              <a href="#ulasan" className="hover:text-on-surface transition-colors duration-150">Ulasan</a>
               <a href="#booking" className="hover:text-on-surface transition-colors duration-150">Booking Jadwal</a>
               <a href={ADMIN_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-on-surface transition-colors duration-150">Chat WhatsApp</a>
             </nav>
