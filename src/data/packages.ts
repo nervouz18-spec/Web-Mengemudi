@@ -94,12 +94,93 @@ export const MATIC_GROUPS: PackageGroup[] = [
   },
 ];
 
-export const EXTRA_PACKAGES = [
-  { label: 'Kursus Private', value: 'Rp 170.000 / 1 Jam Belajar', note: 'Materi dan waktu disesuaikan dengan siswa' },
-  { label: 'Pembuatan SIM A/C', value: 'Rp 850.000', note: 'KTP Tangerang' },
-  { label: 'Kursus Antar Jemput', value: 'Rp 1.450.000', note: 'Belajar 5x 2 jam/pertemuan untuk belajar antar jemput' },
-  { label: 'Kursus Paket Malam Hari', value: 'Rp 1.300.000', note: '5x 2 jam/pertemuan' },
+export const MANUAL_GROUPS: PackageGroup[] = [
+  {
+    title: 'Paket Belajar Reguler (Senin–Jumat)',
+    packages: [
+      {
+        name: 'Paket A',
+        sessions: '12x 1 Jam',
+        price: 1300000,
+        simPrice: 2080000,
+        items: ['8x Praktek Jalan Raya', '2x Praktek Tanjakan', '2x Praktek Parkir', 'Disesuaikan dengan siswa'],
+      },
+      {
+        name: 'Paket B',
+        sessions: '10x 1 Jam',
+        price: 1100000,
+        simPrice: 1880000,
+        items: ['6x Praktek Jalan Raya', '2x Praktek Tanjakan', '2x Praktek Parkir', 'Disesuaikan dengan siswa'],
+      },
+      {
+        name: 'Paket C',
+        sessions: '8x 1 Jam',
+        price: 950000,
+        simPrice: 1730000,
+        items: ['4x Praktek Jalan Raya', '2x Praktek Tanjakan', '2x Praktek Parkir', 'Disesuaikan dengan siswa'],
+      },
+      {
+        name: 'Paket D',
+        sessions: '6x 1 Jam',
+        price: 700000,
+        simPrice: 1500000,
+        items: ['4x Praktek Jalan Raya', '1x Praktek Tanjakan', '1x Praktek Parkir', 'Disesuaikan dengan siswa'],
+      },
+    ],
+  },
+  {
+    title: 'Paket Sabtu–Minggu',
+    packages: [
+      {
+        name: 'Paket A',
+        sessions: '12x 1 Jam',
+        price: 1350000,
+        simPrice: 2130000,
+        items: ['8x Praktek Jalan Raya', '2x Praktek Tanjakan', '2x Praktek Parkir', 'Disesuaikan dengan siswa'],
+      },
+      {
+        name: 'Paket B',
+        sessions: '10x 1 Jam',
+        price: 1150000,
+        simPrice: 1930000,
+        items: ['3x Praktek Jalan Raya', '1x Praktek Tanjakan', '1x Praktek Parkir', 'Disesuaikan dengan siswa'],
+      },
+      {
+        name: 'Paket C',
+        sessions: '8x 1 Jam',
+        price: 1000000,
+        simPrice: 1780000,
+        items: ['4x Praktek Jalan Raya', '2x Praktek Tanjakan', '2x Praktek Parkir', 'Disesuaikan dengan siswa'],
+      },
+      {
+        name: 'Paket D',
+        sessions: '6x 1 Jam',
+        price: 750000,
+        simPrice: 1550000,
+        items: ['4x Praktek Jalan Raya', '1x Praktek Tanjakan', '1x Praktek Parkir', 'Disesuaikan dengan siswa'],
+      },
+    ],
+  },
 ];
+
+export const EXTRA_PACKAGES_MATIC = [
+  { label: 'Kursus Private (Matic)', value: 'Rp 170.000 / 1 Jam Belajar', note: 'Materi dan waktu disesuaikan dengan siswa' },
+  { label: 'Kursus Antar Jemput (Matic)', value: 'Rp 1.450.000', note: 'Belajar 5x 2 jam/pertemuan untuk belajar antar jemput' },
+  { label: 'Kursus Paket Malam Hari (Matic)', value: 'Rp 1.300.000', note: '5x 2 jam/pertemuan' },
+];
+
+export const EXTRA_PACKAGES_MANUAL = [
+  { label: 'Kursus Private (Manual)', value: 'Rp 150.000 / 1 Jam Belajar', note: 'Materi dan waktu disesuaikan dengan siswa' },
+  { label: 'Kursus Antar Jemput (Manual)', value: 'Rp 1.300.000', note: 'Belajar 5x 2 jam/pertemuan untuk belajar antar jemput' },
+  { label: 'Kursus Paket Malam Hari (Manual)', value: 'Rp 1.200.000', note: '5x 2 jam/pertemuan' },
+];
+
+export const EXTRA_PACKAGES_COMMON = [
+  { label: 'Pembuatan SIM A/C', value: 'Rp 850.000', note: 'KTP Tangerang' },
+];
+
+// Backward compat
+export const EXTRA_PACKAGES = [...EXTRA_PACKAGES_MATIC, ...EXTRA_PACKAGES_COMMON];
 
 export const PACKAGE_NOTE = 'Siswa diwajibkan untuk memberikan tips kepada instruktur minimal Rp 20.000 per 1 jam belajar.';
 

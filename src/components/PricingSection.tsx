@@ -1,11 +1,13 @@
 ﻿import { useState, type KeyboardEvent } from 'react';
-import { formatRp, MATIC_GROUPS, EXTRA_PACKAGES, PACKAGE_NOTE, type PackageDetail } from '../data/packages';
+import { formatRp, MATIC_GROUPS, MANUAL_GROUPS, EXTRA_PACKAGES_MATIC, EXTRA_PACKAGES_MANUAL, EXTRA_PACKAGES_COMMON, PACKAGE_NOTE, type PackageDetail } from '../data/packages';
 
-type Tab = 'weekday' | 'weekend' | 'extra';
+type Tab = 'matic-weekday' | 'matic-weekend' | 'manual-weekday' | 'manual-weekend' | 'extra';
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'weekday', label: 'Matic Senin–Jumat' },
-  { id: 'weekend', label: 'Matic Sabtu–Minggu' },
+  { id: 'matic-weekday', label: 'Matic Senin–Jumat' },
+  { id: 'matic-weekend', label: 'Matic Sabtu–Minggu' },
+  { id: 'manual-weekday', label: 'Manual Senin–Jumat' },
+  { id: 'manual-weekend', label: 'Manual Sabtu–Minggu' },
   { id: 'extra', label: 'Paket Lainnya' },
 ];
 
@@ -49,8 +51,20 @@ function PackageCard({ pkg, onSelect }: { pkg: PackageDetail; onSelect: () => vo
   );
 }
 
+function ExtraCard({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <article className="p-5 rounded-md bg-surface border border-outline-variant flex flex-col gap-2">
+      <div className="flex items-start justify-between gap-4">
+        <h3 className="font-headline text-base font-semibold text-on-surface">{label}</h3>
+        <span className="font-headline text-base font-semibold text-primary tabular-nums whitespace-nowrap">{value}</span>
+      </div>
+      <p className="text-[14px] leading-[22px] text-on-surface-variant">{note}</p>
+    </article>
+  );
+}
+
 export function PricingSection({ onSelectPackage }: PricingSectionProps) {
-  const [activeTab, setActiveTab] = useState<Tab>('weekday');
+  const [activeTab, setActiveTab] = useState<Tab>('matic-weekday');
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (event.key === 'ArrowRight') {
@@ -62,14 +76,24 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
     }
   };
 
-  const group = activeTab === 'weekday' ? MATIC_GROUPS[0] : activeTab === 'weekend' ? MATIC_GROUPS[1] : null;
-
   const mapToTier = (name: string) => {
     if (name.includes('A')) return 'Mahir (14x)' as const;
     if (name.includes('B')) return 'Reguler (10x)' as const;
     if (name.includes('C')) return 'Reguler (10x)' as const;
     return 'Dasar (6x)' as const;
   };
+
+  const getGroup = () => {
+    switch (activeTab) {
+      case 'matic-weekday': return { transmission: 'Matic' as const, group: MATIC_GROUPS[0], label: 'Mobil Matic • 1 jam per pertemuan' };
+      case 'matic-weekend': return { transmission: 'Matic' as const, group: MATIC_GROUPS[1], label: 'Mobil Matic • 1 jam per pertemuan' };
+      case 'manual-weekday': return { transmission: 'Manual' as const, group: MANUAL_GROUPS[0], label: 'Mobil Manual • 1 jam per pertemuan' };
+      case 'manual-weekend': return { transmission: 'Manual' as const, group: MANUAL_GROUPS[1], label: 'Mobil Manual • 1 jam per pertemuan' };
+      default: return null;
+    }
+  };
+
+  const current = getGroup();
 
   return (
     <section id="paket" className="border-t border-outline-variant bg-surface-lowest py-16 md:py-20 scroll-mt-20">
@@ -79,7 +103,7 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
             Paket &amp; harga kursus
           </h2>
           <p className="text-[15px] leading-[22px] text-on-surface-variant text-pretty">
-            Pilih paket sesuai kebutuhan. Materi bisa disesuaikan dengan kemampuan siswa. Tersedia paket Senin–Jumat dan Sabtu–Minggu.
+            Pilih paket sesuai kebutuhan. Materi bisa disesuaikan dengan kemampuan siswa. Tersedia paket Manual &amp; Matic (Senin–Jumat dan Sabtu–Minggu).
           </p>
         </div>
 
@@ -108,35 +132,41 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
             })}
           </div>
 
-          {(activeTab === 'weekday' || activeTab === 'weekend') && group && (
+          {current && (
             <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="flex flex-col gap-5">
               <div className="flex items-center justify-between gap-3 flex-wrap">
-                <p className="text-sm font-medium text-on-surface">{group.title}</p>
-                <p className="text-[13px] text-on-surface-variant">Mobil Matic • 1 jam per pertemuan</p>
+                <p className="text-sm font-medium text-on-surface">{current.group.title} — {current.transmission}</p>
+                <p className="text-[13px] text-on-surface-variant">{current.label}</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
-                {group.packages.map((pkg) => (
-                  <PackageCard key={pkg.name} pkg={pkg} onSelect={() => onSelectPackage('Matic', mapToTier(pkg.name))} />
+                {current.group.packages.map((pkg) => (
+                  <PackageCard key={`${current.transmission}-${pkg.name}`} pkg={pkg} onSelect={() => onSelectPackage(current.transmission, mapToTier(pkg.name))} />
                 ))}
               </div>
             </div>
           )}
 
           {activeTab === 'extra' && (
-            <div role="tabpanel" id="panel-extra" aria-labelledby="tab-extra" className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {EXTRA_PACKAGES.map((item) => (
-                <article key={item.label} className="p-5 rounded-md bg-surface border border-outline-variant flex flex-col gap-2">
-                  <div className="flex items-start justify-between gap-4">
-                    <h3 className="font-headline text-lg font-semibold text-on-surface">{item.label}</h3>
-                    <span className="font-headline text-base font-semibold text-primary tabular-nums whitespace-nowrap">{item.value}</span>
-                  </div>
-                  <p className="text-[14px] leading-[22px] text-on-surface-variant">{item.note}</p>
+            <div role="tabpanel" id="panel-extra" aria-labelledby="tab-extra" className="flex flex-col gap-6">
+              <div className="flex flex-col gap-3">
+                <p className="text-sm font-semibold text-on-surface">Matic</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {EXTRA_PACKAGES_MATIC.map((item) => <ExtraCard key={item.label} {...item} />)}
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                <p className="text-sm font-semibold text-on-surface">Manual</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {EXTRA_PACKAGES_MANUAL.map((item) => <ExtraCard key={item.label} {...item} />)}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {EXTRA_PACKAGES_COMMON.map((item) => <ExtraCard key={item.label} {...item} />)}
+                <article className="p-5 rounded-md bg-primary-container border border-primary/10 flex flex-col gap-2">
+                  <h3 className="font-headline text-base font-semibold text-on-primary-container">Catatan</h3>
+                  <p className="text-[14px] leading-[22px] text-on-primary-container">{PACKAGE_NOTE}</p>
                 </article>
-              ))}
-              <article className="p-5 rounded-md bg-primary-container border border-primary/10 flex flex-col gap-2 md:col-span-2">
-                <h3 className="font-headline text-base font-semibold text-on-primary-container">Catatan</h3>
-                <p className="text-[14px] leading-[22px] text-on-primary-container">{PACKAGE_NOTE}</p>
-              </article>
+              </div>
             </div>
           )}
         </div>
