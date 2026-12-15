@@ -182,7 +182,7 @@ export const EXTRA_PACKAGES_COMMON = [
 // Backward compat
 export const EXTRA_PACKAGES = [...EXTRA_PACKAGES_MATIC, ...EXTRA_PACKAGES_COMMON];
 
-export const PACKAGE_NOTE = 'Siswa diwajibkan untuk memberikan tips kepada instruktur minimal Rp 20.000 per 1 jam belajar.';
+export const PACKAGE_NOTE = 'Setiap paket dikenakan biaya pendaftaran Rp 20.000. Siswa diwajibkan untuk memberikan tips kepada instruktur minimal Rp 20.000 per 1 jam belajar.';
 
 // Keep old exports used by other components (booking) working
 export const PACKAGE_PRICES = SITE_CONFIG.prices;

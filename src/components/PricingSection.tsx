@@ -34,11 +34,14 @@ function PackageCard({ pkg, onSelect }: { pkg: PackageDetail; onSelect: () => vo
             </li>
           ))}
         </ul>
-        {pkg.simPrice && (
-          <p className="text-[13px] text-on-surface">
-            <span className="font-medium">+ SIM A:</span> <span className="font-semibold tabular-nums">{formatRp(pkg.simPrice)}</span>
-          </p>
-        )}
+        <div className="flex flex-col gap-1">
+          {pkg.simPrice && (
+            <p className="text-[13px] text-on-surface">
+              <span className="font-medium">+ SIM A:</span> <span className="font-semibold tabular-nums">{formatRp(pkg.simPrice)}</span>
+            </p>
+          )}
+          <p className="text-[12px] text-on-surface-variant">+ Biaya pendaftaran Rp 20.000</p>
+        </div>
       </div>
       <button
         type="button"
