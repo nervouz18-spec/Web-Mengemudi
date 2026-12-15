@@ -12,7 +12,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 interface PricingSectionProps {
-  onSelectPackage: (transmission: 'Manual' | 'Matic', tier: 'Dasar (6x)' | 'Reguler (10x)' | 'Mahir (14x)' | 'Custom') => void;
+  onSelectPackage: (transmission: 'Manual' | 'Matic', tier: 'Dasar (6x)' | 'Reguler (10x)' | 'Mahir (14x)' | 'Custom', schedule?: 'Reguler (Senin–Jumat)' | 'Sabtu–Minggu', code?: 'A' | 'B' | 'C' | 'D' | 'Custom') => void;
 }
 
 function PackageCard({ pkg, onSelect }: { pkg: PackageDetail; onSelect: () => void }) {
@@ -85,13 +85,19 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
     if (name.includes('C')) return 'Reguler (10x)' as const;
     return 'Dasar (6x)' as const;
   };
+  const mapToCode = (name: string) => {
+    if (name.includes('A')) return 'A' as const;
+    if (name.includes('B')) return 'B' as const;
+    if (name.includes('C')) return 'C' as const;
+    return 'D' as const;
+  };
 
   const getGroup = () => {
     switch (activeTab) {
-      case 'matic-weekday': return { transmission: 'Matic' as const, group: MATIC_GROUPS[0], label: 'Mobil Matic • 1 jam per pertemuan' };
-      case 'matic-weekend': return { transmission: 'Matic' as const, group: MATIC_GROUPS[1], label: 'Mobil Matic • 1 jam per pertemuan' };
-      case 'manual-weekday': return { transmission: 'Manual' as const, group: MANUAL_GROUPS[0], label: 'Mobil Manual • 1 jam per pertemuan' };
-      case 'manual-weekend': return { transmission: 'Manual' as const, group: MANUAL_GROUPS[1], label: 'Mobil Manual • 1 jam per pertemuan' };
+      case 'matic-weekday': return { transmission: 'Matic' as const, group: MATIC_GROUPS[0], label: 'Mobil Matic • 1 jam per pertemuan', schedule: 'Reguler (Senin–Jumat)' as const };
+      case 'matic-weekend': return { transmission: 'Matic' as const, group: MATIC_GROUPS[1], label: 'Mobil Matic • 1 jam per pertemuan', schedule: 'Sabtu–Minggu' as const };
+      case 'manual-weekday': return { transmission: 'Manual' as const, group: MANUAL_GROUPS[0], label: 'Mobil Manual • 1 jam per pertemuan', schedule: 'Reguler (Senin–Jumat)' as const };
+      case 'manual-weekend': return { transmission: 'Manual' as const, group: MANUAL_GROUPS[1], label: 'Mobil Manual • 1 jam per pertemuan', schedule: 'Sabtu–Minggu' as const };
       default: return null;
     }
   };
@@ -143,7 +149,7 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
                 {current.group.packages.map((pkg) => (
-                  <PackageCard key={`${current.transmission}-${pkg.name}`} pkg={pkg} onSelect={() => onSelectPackage(current.transmission, mapToTier(pkg.name))} />
+                  <PackageCard key={`${current.transmission}-${pkg.name}`} pkg={pkg} onSelect={() => onSelectPackage(current.transmission, mapToTier(pkg.name), current.schedule, mapToCode(pkg.name))} />
                 ))}
               </div>
             </div>

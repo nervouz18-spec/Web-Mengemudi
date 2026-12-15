@@ -186,6 +186,28 @@ export const PACKAGE_NOTE = 'Setiap paket dikenakan biaya pendaftaran Rp 20.000.
 
 // Keep old exports used by other components (booking) working
 export const PACKAGE_PRICES = SITE_CONFIG.prices;
+export type ScheduleType = 'Reguler (Senin–Jumat)' | 'Sabtu–Minggu';
+
+export const SCHEDULE_OPTIONS: ScheduleType[] = ['Reguler (Senin–Jumat)', 'Sabtu–Minggu'];
+
+export type PackageCode = 'A' | 'B' | 'C' | 'D' | 'Custom';
+
+export const PACKAGE_CODE_OPTIONS: { code: PackageCode; label: string }[] = [
+  { code: 'A', label: 'Paket A (12x)' },
+  { code: 'B', label: 'Paket B (10x)' },
+  { code: 'C', label: 'Paket C (8x)' },
+  { code: 'D', label: 'Paket D (6x)' },
+  { code: 'Custom', label: 'Custom' },
+];
+
+export function getPackageDetail(transmission: Transmission, schedule: ScheduleType, code: Exclude<PackageCode, 'Custom'>): PackageDetail | undefined {
+  const groups = transmission === 'Matic' ? MATIC_GROUPS : MANUAL_GROUPS;
+  const group = schedule === 'Reguler (Senin–Jumat)' ? groups[0] : groups[1];
+  const name = `Paket ${code}`;
+  return group.packages.find((p) => p.name === name);
+}
+
+// Backward compat
 export const TIER_OPTIONS: { tier: PackageTier; shortLabel: string }[] = [
   { tier: 'Dasar (6x)', shortLabel: 'Paket A' },
   { tier: 'Reguler (10x)', shortLabel: 'Paket B' },
