@@ -46,7 +46,7 @@ export function Footer() {
             </div>
             <div className="inline-flex items-center gap-2 text-[14px] text-on-surface-variant">
               <Clock className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-              <span>Buka setiap hari · 07:30 – 18:00</span>
+              <span>Senin – Minggu · 08.00 – 18.00</span>
             </div>
           </div>
 

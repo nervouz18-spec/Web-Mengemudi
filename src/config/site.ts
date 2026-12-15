@@ -19,17 +19,18 @@ export const SITE_CONFIG = {
     accountName: 'LancarStir Cikokol', // GANTI dengan nama pemilik rekening
   },
 
-  // Harga paket default (bisa diubah di sini)
+  // Harga paket default (dipakai untuk kalkulasi cepat di form booking)
+  // Untuk detail paket lengkap, lihat section Paket & Harga di website.
   prices: {
     Manual: {
-      'Dasar (6x)': 650000,
-      'Reguler (10x)': 950000,
-      'Mahir (14x)': 1250000,
+      'Dasar (6x)': 800000,
+      'Reguler (10x)': 1200000,
+      'Mahir (14x)': 1400000,
     },
     Matic: {
-      'Dasar (6x)': 750000,
-      'Reguler (10x)': 1050000,
-      'Mahir (14x)': 1350000,
+      'Dasar (6x)': 800000,   // Paket D (6x) Senin-Jumat
+      'Reguler (10x)': 1200000, // Paket B (10x) Senin-Jumat
+      'Mahir (14x)': 1400000,  // Paket A (12x) Senin-Jumat
     },
   } as Record<Transmission, Record<Exclude<PackageTier, 'Custom'>, number>>,
 };

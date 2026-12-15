@@ -10,119 +10,105 @@ export type TimeSlotId =
 
 export type RegistrationMethod = 'form' | 'online' | 'wa';
 
-export interface PackageOption {
-  tier: PackageTier;
-  shortLabel: string;
-  titlePrefix: string;
-  sessionsLabel: string;
+export interface PackageDetail {
+  name: string;
+  sessions: string;
   price: number;
-  description: string;
-  featured?: boolean;
+  simPrice?: number;
+  items: string[];
+  note?: string;
 }
 
-export interface TransmissionCatalog {
-  transmission: Transmission;
-  heading: string;
-  fleet: string;
-  kicker: string;
-  isPopular?: boolean;
-  summary: string;
-  startingPrice: number;
-  defaultTier: PackageTier;
-  packages: PackageOption[];
+export interface PackageGroup {
+  title: string;
+  subtitle?: string;
+  packages: PackageDetail[];
 }
 
-export const PACKAGE_PRICES = SITE_CONFIG.prices;
-
-export const TRANSMISSION_CATALOGS: TransmissionCatalog[] = [
+export const MATIC_GROUPS: PackageGroup[] = [
   {
-    transmission: 'Manual',
-    heading: 'Mobil Manual',
-    fleet: 'Toyota Avanza / Xenia',
-    kicker: 'Kopling',
-    isPopular: false,
-    summary:
-      'Cocok untuk pemula yang ingin menguasai kontrol kopling, setengah kopling di tanjakan, dan parkir di ruang sempit.',
-    startingPrice: 650000,
-    defaultTier: 'Reguler (10x)',
+    title: 'Paket Belajar Reguler (Senin–Jumat)',
     packages: [
       {
-        tier: 'Dasar (6x)',
-        shortLabel: 'Dasar 6x',
-        titlePrefix: 'Dasar Manual',
-        sessionsLabel: '6x Pertemuan · 60 Menit',
-        price: 650000,
-        description:
-          'Pengenalan pedal kopling, oper gigi halus, dan berkendara di jalan lingkungan.',
+        name: 'Paket A',
+        sessions: '12x 1 Jam',
+        price: 1400000,
+        simPrice: 2200000,
+        items: ['8x Praktek Jalan Raya', '2x Praktek Tanjakan', '2x Praktek Parkir', 'Disesuaikan dengan siswa'],
       },
       {
-        tier: 'Reguler (10x)',
-        shortLabel: 'Reguler 10x',
-        titlePrefix: 'Reguler Manual',
-        sessionsLabel: '10x Pertemuan · 60 Menit',
-        price: 950000,
-        description:
-          'Jalan raya Cikokol, setengah kopling di tanjakan, dan parkir mundur & paralel.',
-        featured: true,
+        name: 'Paket B',
+        sessions: '10x 1 Jam',
+        price: 1200000,
+        simPrice: 2000000,
+        items: ['3x Praktek Jalan Raya', '1x Praktek Tanjakan', '1x Praktek Parkir', 'Disesuaikan dengan siswa'],
       },
       {
-        tier: 'Mahir (14x)',
-        shortLabel: 'Mahir 14x',
-        titlePrefix: 'Mahir Manual',
-        sessionsLabel: '14x Pertemuan · 60 Menit',
-        price: 1250000,
-        description:
-          'Rute padat Tangerang, simulasi tol, serta persiapan praktik ujian SIM A.',
+        name: 'Paket C',
+        sessions: '8x 1 Jam',
+        price: 1000000,
+        simPrice: 1800000,
+        items: ['4x Praktek Jalan Raya', '2x Praktek Tanjakan', '2x Praktek Parkir', 'Disesuaikan dengan siswa'],
+      },
+      {
+        name: 'Paket D',
+        sessions: '6x 1 Jam',
+        price: 800000,
+        simPrice: 1600000,
+        items: ['4x Praktek Jalan Raya', '1x Praktek Tanjakan', '1x Praktek Parkir', 'Disesuaikan dengan siswa'],
       },
     ],
   },
   {
-    transmission: 'Matic',
-    heading: 'Mobil Matic',
-    fleet: 'Honda Brio / Yaris',
-    kicker: 'Populer',
-    isPopular: true,
-    summary:
-      'Lebih cepat lancar di kemacetan Tangerang. Fokus pada teknik pengereman halus, putar balik, dan parkir mal.',
-    startingPrice: 750000,
-    defaultTier: 'Reguler (10x)',
+    title: 'Paket Sabtu–Minggu',
     packages: [
       {
-        tier: 'Dasar (6x)',
-        shortLabel: 'Dasar 6x',
-        titlePrefix: 'Dasar Matic',
-        sessionsLabel: '6x Pertemuan · 60 Menit',
-        price: 750000,
-        description:
-          'Kontrol gas dan rem halus, posisi tuas transmisi, serta manuver dasar.',
+        name: 'Paket A',
+        sessions: '12x 1 Jam',
+        price: 1450000,
+        simPrice: 2250000,
+        items: ['8x Praktek Jalan Raya', '2x Praktek Tanjakan', '2x Praktek Parkir', 'Disesuaikan dengan siswa'],
       },
       {
-        tier: 'Reguler (10x)',
-        shortLabel: 'Reguler 10x',
-        titlePrefix: 'Reguler Matic',
-        sessionsLabel: '10x Pertemuan · 60 Menit',
-        price: 1050000,
-        description:
-          'Berkendara di Jalan MH Thamrin & Sudirman Cikokol, plus parkir mal.',
-        featured: true,
+        name: 'Paket B',
+        sessions: '10x 1 Jam',
+        price: 1250000,
+        simPrice: 2500000,
+        items: ['3x Praktek Jalan Raya', '1x Praktek Tanjakan', '1x Praktek Parkir', 'Disesuaikan dengan siswa'],
       },
       {
-        tier: 'Mahir (14x)',
-        shortLabel: 'Mahir 14x',
-        titlePrefix: 'Mahir Matic',
-        sessionsLabel: '14x Pertemuan · 60 Menit',
-        price: 1350000,
-        description:
-          'Lalu lintas padat, tanjakan ramp parkir, dan persiapan ujian SIM A.',
+        name: 'Paket C',
+        sessions: '8x 1 Jam',
+        price: 1500000,
+        simPrice: 1850000,
+        items: ['4x Praktek Jalan Raya', '2x Praktek Tanjakan', '2x Praktek Parkir', 'Disesuaikan dengan siswa'],
+      },
+      {
+        name: 'Paket D',
+        sessions: '6x 1 Jam',
+        price: 850000,
+        simPrice: 1650000,
+        items: ['4x Praktek Jalan Raya', '1x Praktek Tanjakan', '1x Praktek Parkir', 'Disesuaikan dengan siswa'],
       },
     ],
   },
 ];
 
+export const EXTRA_PACKAGES = [
+  { label: 'Kursus Private', value: 'Rp 170.000 / 1 Jam Belajar', note: 'Materi dan waktu disesuaikan dengan siswa' },
+  { label: 'Pembuatan SIM A/C', value: 'Rp 850.000', note: 'KTP Tangerang' },
+  { label: 'Kursus Antar Jemput', value: 'Rp 1.450.000', note: 'Belajar 5x 2 jam/pertemuan untuk belajar antar jemput' },
+  { label: 'Kursus Paket Malam Hari', value: 'Rp 1.300.000', note: '5x 2 jam/pertemuan' },
+];
+
+export const PACKAGE_NOTE = 'Siswa diwajibkan untuk memberikan tips kepada instruktur minimal Rp 20.000 per 1 jam belajar.';
+
+// Keep old exports used by other components (booking) working
+export const PACKAGE_PRICES = SITE_CONFIG.prices;
 export const TIER_OPTIONS: { tier: PackageTier; shortLabel: string }[] = [
-  { tier: 'Dasar (6x)', shortLabel: 'Dasar 6x' },
-  { tier: 'Reguler (10x)', shortLabel: 'Reguler 10x' },
-  { tier: 'Mahir (14x)', shortLabel: 'Mahir 14x' },
+  { tier: 'Dasar (6x)', shortLabel: 'Paket A' },
+  { tier: 'Reguler (10x)', shortLabel: 'Paket B' },
+  { tier: 'Mahir (14x)', shortLabel: 'Paket C/D' },
   { tier: 'Custom', shortLabel: 'Custom' },
 ];
 
@@ -133,10 +119,10 @@ export interface TimeSlotOption {
 }
 
 export const TIME_SLOTS: TimeSlotOption[] = [
-  { id: 'Pagi (08:00)', label: 'Pagi · 08:00', note: 'Jalan lengang' },
-  { id: 'Siang (11:00)', label: 'Siang · 11:00', note: 'Tersedia 5 slot' },
-  { id: 'Sore (14:30)', label: 'Sore · 14:30', note: 'Tersedia 3 slot' },
-  { id: 'Sore Akhir (16:30)', label: 'Sore · 16:30', note: 'Setelah jam kerja' },
+  { id: 'Pagi (08:00)', label: 'Pagi · 08:00', note: 'Mulai pagi' },
+  { id: 'Siang (11:00)', label: 'Siang · 11:00', note: 'Siang hari' },
+  { id: 'Sore (14:30)', label: 'Sore · 14:30', note: 'Sore hari' },
+  { id: 'Sore Akhir (16:30)', label: 'Sore · 16:30', note: 'Sesi sore akhir' },
   { id: 'Custom', label: 'Pilih Jam Sendiri', note: 'Tentukan jam sesuai kebutuhan' },
 ];
 
