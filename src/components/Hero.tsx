@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Car, Clock, MapPin, ShieldCheck, Users } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site';
 
 const HERO_IMAGE_PATH = '/src/assets/images/hero_car_minimal_1796482683592.jpg';
 
 const TRUST_POINTS = [
   { icon: Users, label: 'Kelas privat 1 siswa 1 mobil' },
   { icon: ShieldCheck, label: 'Instruktur sabar & berpengalaman' },
-  { icon: Clock, label: 'Senin–Minggu, 08.00 – 18.00' },
+  { icon: Clock, label: SITE_CONFIG.openingHours },
 ];
 
 export function Hero() {

@@ -1,5 +1,6 @@
 import { MapPin, MessageCircle, Clock } from 'lucide-react';
 import { ADMIN_WHATSAPP_DISPLAY, ADMIN_WHATSAPP_URL } from '../data/packages';
+import { SITE_CONFIG } from '../config/site';
 
 export function Footer() {
   return (
@@ -46,7 +47,7 @@ export function Footer() {
             </div>
             <div className="inline-flex items-center gap-2 text-[14px] text-on-surface-variant">
               <Clock className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-              <span>Senin – Minggu · 08.00 – 18.00</span>
+              <span>{SITE_CONFIG.openingHoursShort}</span>
             </div>
           </div>
 

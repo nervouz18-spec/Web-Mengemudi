@@ -1,5 +1,6 @@
 ﻿import { useState, type KeyboardEvent } from 'react';
 import { formatRp, MATIC_GROUPS, MANUAL_GROUPS, EXTRA_PACKAGES_MATIC, EXTRA_PACKAGES_MANUAL, EXTRA_PACKAGES_COMMON, PACKAGE_NOTE, type PackageDetail } from '../data/packages';
+import { SITE_CONFIG } from '../config/site';
 
 type Tab = 'matic-weekday' | 'matic-weekend' | 'manual-weekday' | 'manual-weekend' | 'extra';
 
@@ -40,7 +41,7 @@ function PackageCard({ pkg, onSelect }: { pkg: PackageDetail; onSelect: () => vo
               <span className="font-medium">+ SIM A:</span> <span className="font-semibold tabular-nums">{formatRp(pkg.simPrice)}</span>
             </p>
           )}
-          <p className="text-[12px] text-on-surface-variant">+ Biaya pendaftaran Rp 20.000</p>
+          <p className="text-[12px] text-on-surface-variant">+ Biaya pendaftaran {formatRp(SITE_CONFIG.registrationFee)}</p>
         </div>
       </div>
       <button

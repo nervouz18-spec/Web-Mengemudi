@@ -305,7 +305,7 @@ export function BookingSection({
                       <a href={bookingConfirmation.waUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-on-primary text-sm font-semibold hover:opacity-90 transition-opacity duration-150"><MessageCircle className="w-4 h-4" aria-hidden="true" /><span>Kirim Pendaftaran ke WhatsApp</span></a>
                       <button type="button" onClick={() => onChangeMethod('online')} className="inline-flex items-center px-3 py-2 rounded-md border border-outline-variant bg-surface-lowest text-on-surface text-sm font-semibold hover:bg-surface-low transition-colors duration-150 cursor-pointer">Bayar DP Online</button>
                     </div>
-                    <p className="text-[12px] text-on-tertiary-container/80">Catatan: pendaftaran dikonfirmasi setelah pesan WhatsApp terkirim ke admin. Biaya pendaftaran Rp 20.000 berlaku per paket.</p>
+                    <p className="text-[12px] text-on-tertiary-container/80">Catatan: pendaftaran dikonfirmasi setelah pesan WhatsApp terkirim ke admin. Biaya pendaftaran {formatRp(SITE_CONFIG.registrationFee)} berlaku per paket.</p>
                   </div>
                 )}
               </form>
